@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARABIC PLUS RDM — Otomatisasi Nilai Bahasa Arab MTs</title>
+  <link rel="icon" type="image/png" href="app-icon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-block">
+        <img src="app-icon.png" alt="Logo Bahasa Arab MTs" class="brand-badge" />
+        <div>
+          <h1 class="brand-title" id="headerAppTitle">ARABIC PLUS RDM — Aplikasi Pengolahan Nilai Bahasa Arab MTs</h1>
+          <p class="brand-subtitle" id="headerMadrasahInfo">
+            MADRASAH TSANAWIYAH NEGERI KOTA CIMAHI • Tahun Pelajaran 2026-2027
+          </p>
+        </div>
+      </div>
+
+      <div class="header-context-bar">
+        <div class="ctx-field">
+          <label for="ctxTingkat">Tingkat:</label>
+          <select id="ctxTingkat">
+            <option value="7">Kelas 7 (VII)</option>
+            <option value="8">Kelas 8 (VIII)</option>
+            <option value="9">Kelas 9 (IX)</option>
+          </select>
+        </div>
+        <div class="ctx-field">
+          <label for="ctxClass">Rombel:</label>
+          <select id="ctxClass"></select>
+        </div>
+        <div class="ctx-field">
+          <label for="ctxSemester">Semester:</label>
+          <select id="ctxSemester">
+            <option value="ganjil">Ganjil (Bab 1–3)</option>
+            <option value="genap">Genap (Bab 4–6)</option>
+          </select>
+        </div>
+        <button class="btn btn-gold btn-sm" id="btnAddClassModal" title="Tambah Kelas / Rombel Baru">+ Kelas</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-wrapper">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="tab-nilai">📊 Input Nilai (P, K, UTS, UAS)</button>
+      <button class="nav-tab" data-tab="tab-materi">📚 Materi Kurikulum (Bab 1–6)</button>
+      <button class="nav-tab" data-tab="tab-rapor">📄 Rekap Rapor &amp; Leger</button>
+      <button class="nav-tab" data-tab="tab-rdm">🚀 Otomatisasi &amp; Export RDM</button>
+      <button class="nav-tab" data-tab="tab-identitas">🏫 Identitas Madrasah &amp; Rumus</button>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- Ringkasan Statistik Cepat -->
+    <section class="stats-grid no-print" id="kpiStats"></section>
+
+    <!-- TAB 1: INPUT NILAI -->
+    <section id="tab-nilai" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="nilaiSectionTitle">Daftar Nilai Pengetahuan, Keterampilan, UTS &amp; UAS</h2>
+            <p class="card-desc">
+              Ketik langsung nilai (0–100) atau <strong>Paste (Ctrl+V) dari Excel</strong> pada sel nilai. Nilai RDM otomatis dihitung sebagai <strong>satu nilai bulat</strong>.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btnAddStudent">+ Tambah Siswa</button>
+            <button class="btn btn-outline btn-sm" id="btnImportCsvModal">📥 Import CSV / Template RDM</button>
+            <button class="btn btn-gold btn-sm" id="btnApplyKatrolNow">✨ Terapkan Nilai RDM Saat Ini</button>
+            <button class="btn btn-primary btn-sm" id="btnQuickExportXlsx">⬇ Download Excel (.xlsx)</button>
+          </div>
+        </div>
+
+        <div class="alert alert-info" id="formulaBanner"></div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="gradesTable">
+            <thead id="gradesTableHead"></thead>
+            <tbody id="gradesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="keteranganCard">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Keterangan Materi Pengetahuan &amp; Keterampilan (Sesuai Template DAFTAR NILAI)</h3>
+            <p class="card-desc">Edit langsung keterangan setiap nomor kolom Pengetahuan (1–8) dan Keterampilan (1–10); tersinkron otomatis ke tooltip tabel &amp; file Excel.</p>
+          </div>
+        </div>
+        <div id="keteranganContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATERI KURIKULUM -->
+    <section id="tab-materi" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pengaturan Materi Kurikulum Bahasa Arab MTs (<span id="materiTingkatLabel">Kelas 7</span>)</h2>
+            <p class="card-desc">
+              Bab 1 s.d. Bab 3 otomatis digunakan untuk <strong>Semester Ganjil</strong>, sedangkan Bab 4 s.d. Bab 6 untuk <strong>Semester Genap</strong>. Teks materi otomatis masuk ke header RDM &amp; deskripsi rapor.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btnResetMateri">↺ Kembalikan Materi Baku MTs</button>
+          </div>
+        </div>
+
+        <h3 style="margin: 6px 0 10px; color: var(--emerald-800);">Semester Ganjil (Bab 1 s.d. Bab 3)</h3>
+        <div class="bab-grid" id="materiGanjilGrid"></div>
+
+        <h3 style="margin: 22px 0 10px; color: var(--gold-600);">Semester Genap (Bab 4 s.d. Bab 6)</h3>
+        <div class="bab-grid" id="materiGenapGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REKAP RAPOR & LEGER -->
+    <section id="tab-rapor" class="tab-panel">
+      <div class="card">
+        <div class="card-header no-print">
+          <div>
+            <h2 class="card-title">Rekap Nilai Rapor Akhir &amp; Deskripsi Capaian Kompetensi</h2>
+            <p class="card-desc">
+              Menampilkan satu nilai Rapor akhir hasil penggabungan Pengetahuan, Keterampilan, UTS, dan UAS beserta deskripsi materi Bab kurikulum aktif.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨 Cetak / Simpan PDF</button>
+            <button class="btn btn-primary btn-sm" id="btnExportLegerXlsx">⬇ Export Leger Excel (.xlsx)</button>
+          </div>
+        </div>
+
+        <div id="printKopHeader" style="text-align:center; margin-bottom:14px; border-bottom:2px solid #065f46; padding-bottom:10px;">
+          <div style="font-weight:800; font-size:1.05rem;" id="kopMadrasah"></div>
+          <div style="font-size:0.82rem; color:#475569;" id="kopAlamat"></div>
+          <div style="font-weight:700; margin-top:6px; font-size:0.95rem;" id="kopJudul"></div>
+          <div style="font-size:0.84rem; margin-top:2px;" id="kopSub"></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="raporTable">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIS / NISN</th>
+                <th>Nama Siswa</th>
+                <th>L/P</th>
+                <th>Rata P</th>
+                <th>Rata K</th>
+                <th>UTS/PTS</th>
+                <th>UAS/PAS</th>
+                <th class="col-rdm">Nilai Rapor (RDM)</th>
+                <th>Predikat</th>
+                <th>Status KKTP</th>
+                <th style="min-width:260px;">Deskripsi Capaian Kompetensi</th>
+              </tr>
+            </thead>
+            <tbody id="raporTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="signatureBlock" style="display:flex; justify-content:space-between; margin-top:24px; padding:0 16px; font-size:0.86rem;">
+          <div>
+            <div>Mengetahui,</div>
+            <div>Kepala Madrasah</div>
+            <div style="height:56px;"></div>
+            <div style="font-weight:700; text-decoration:underline;" id="sigKamadName"></div>
+            <div id="sigKamadNip"></div>
+          </div>
+          <div>
+            <div id="sigTempatTanggal"></div>
+            <div>Guru Mata Pelajaran <span id="sigMapel"></span></div>
+            <div style="height:56px;"></div>
+            <div style="font-weight:700; text-decoration:underline;" id="sigGuruName"></div>
+            <div id="sigGuruNip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXPORT RDM -->
+    <section id="tab-rdm" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Otomatisasi &amp; Export Rapor Digital Madrasah (RDM)</h2>
+            <p class="card-desc">
+              Menghasilkan <strong>satu nilai RDM yang sama</strong> untuk kolom <em>Kumpulan Nilai Harian / Sumatif</em> dan <em>Asesmen Sumatif Akhir Semester (ASAS)</em>, sekaligus siap diunduh dalam format Template Sumatif RDM.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnDownloadRdmCsv">⬇ Download CSV Template Nilai Sumatif (RDM)</button>
+            <button class="btn btn-gold" id="btnDownloadFullXlsx">⬇ Download Workbook Excel Lengkap (.xlsx)</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label for="rdmSumatifName">Nama Kolom / Penilaian di Template RDM</label>
+            <input type="text" id="rdmSumatifName" value="SUM 1" />
+          </div>
+          <div class="form-group">
+            <label for="rdmKelasLabel">Label Kelas/Mapel di RDM (contoh: VII.J/Bahasa Arab)</label>
+            <input type="text" id="rdmKelasLabel" />
+          </div>
+          <div class="form-group">
+            <label>Materi Otomatis untuk RDM (dari Bab Semester Aktif)</label>
+            <input type="text" id="rdmMateriPreview" readonly style="background:var(--slate-100);" />
+          </div>
+        </div>
+
+        <div class="alert alert-info">
+          <strong>Mode Satu Nilai RDM Aktif:</strong> Kolom <em>Nilai Harian / Sumatif (SUM 1)</em> dan <em>ASAS / PAT</em> otomatis diisi <strong>1 nilai bulat yang sama</strong> sehingga nilai RDM akhir dijamin identik dan konsisten.
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="rdmTable">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>ID Siswa (RDM)</th>
+                <th>NIS</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th class="col-rdm">Nilai Harian / SUM</th>
+                <th class="col-rdm">Nilai ASAS / ASAT</th>
+                <th class="col-rdm">Nilai Akhir RDM</th>
+              </tr>
+            </thead>
+            <tbody id="rdmTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: IDENTITAS MADRASAH & RUMUS -->
+    <section id="tab-identitas" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Identitas Aplikasi, Madrasah &amp; Pendidik</h2>
+            <p class="card-desc">Lengkapi data madrasah, tahun pelajaran, nama guru, bidang studi, dan pejabat penandatangan rapor.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm" id="btnExportBackupJson">💾 Backup Data (.json)</button>
+            <button class="btn btn-outline btn-sm" id="btnRestoreBackupJson">📂 Restore Backup</button>
+            <button class="btn btn-danger btn-sm" id="btnResetAllData">🗑 Reset ke Data Awal</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="setAppTitle">Judul Aplikasi</label>
+            <input type="text" id="setAppTitle" />
+          </div>
+          <div class="form-group">
+            <label for="setMadrasahName">Nama Madrasah</label>
+            <input type="text" id="setMadrasahName" />
+          </div>
+          <div class="form-group">
+            <label for="setMadrasahAddress">Alamat &amp; Kontak Madrasah</label>
+            <input type="text" id="setMadrasahAddress" />
+          </div>
+          <div class="form-group">
+            <label for="setNsmNpsn">NSM / NPSN</label>
+            <input type="text" id="setNsmNpsn" />
+          </div>
+          <div class="form-group">
+            <label for="setTahunPelajaran">Tahun Pelajaran</label>
+            <input type="text" id="setTahunPelajaran" placeholder="2025/2026" />
+          </div>
+          <div class="form-group">
+            <label for="setBidangStudi">Bidang Studi / Mata Pelajaran</label>
+            <input type="text" id="setBidangStudi" />
+          </div>
+          <div class="form-group">
+            <label for="setKktp">KKTP / KKM Minimum</label>
+            <input type="number" id="setKktp" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="setNamaGuru">Nama Guru Mata Pelajaran</label>
+            <input type="text" id="setNamaGuru" />
+          </div>
+          <div class="form-group">
+            <label for="setNipGuru">NIP Guru Mata Pelajaran</label>
+            <input type="text" id="setNipGuru" />
+          </div>
+          <div class="form-group">
+            <label for="setWaliKelas">Nama Wali Kelas (Kelas Aktif)</label>
+            <input type="text" id="setWaliKelas" />
+          </div>
+          <div class="form-group">
+            <label for="setNamaKamad">Nama Kepala Madrasah</label>
+            <input type="text" id="setNamaKamad" />
+          </div>
+          <div class="form-group">
+            <label for="setNipKamad">NIP Kepala Madrasah</label>
+            <input type="text" id="setNipKamad" />
+          </div>
+          <div class="form-group">
+            <label for="setTempatTanggal">Tempat &amp; Tanggal Rapor</label>
+            <input type="text" id="setTempatTanggal" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pengaturan Rumus Otomatisasi 1 Nilai RDM</h2>
+            <p class="card-desc">Atur bobot penggabungan Pengetahuan, Keterampilan, UTS/PTS, dan UAS/PAS/ASAS menjadi 1 nilai RDM bulat.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="setFormulaMode">Metode Pengolahan Nilai Akhir</label>
+            <select id="setFormulaMode">
+              <option value="weighted">Rata-rata Terbobot (P + K + UTS + UAS)</option>
+              <option value="harian_asas">Nilai Harian (P &amp; K) + ASAS/UAS</option>
+              <option value="max_pk">Nilai Tertinggi antara Rata P &amp; Rata K (+ Exam)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setWeightP">Bobot Pengetahuan (%)</label>
+            <input type="number" id="setWeightP" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="setWeightK">Bobot Keterampilan (%)</label>
+            <input type="number" id="setWeightK" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="setWeightPTS">Bobot UTS / PTS (%)</label>
+            <input type="number" id="setWeightPTS" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="setWeightPAS">Bobot UAS / PAS / ASAS (%)</label>
+            <input type="number" id="setWeightPAS" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="setWeightHarian">Bobot Harian (Mode Harian + ASAS) %</label>
+            <input type="number" id="setWeightHarian" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="setWeightAsas">Bobot ASAS/UAS (Mode Harian + ASAS) %</label>
+            <input type="number" id="setWeightAsas" min="0" max="100" />
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="setTreatZeroAsEmpty" />
+              Abaikan nilai 0 saat menghitung rata-rata (perlakukan sebagai kosong)
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="setUseKatrol" />
+              Aktifkan Katrol Otomatis (Rentang Minimum–Maksimum)
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="setSyncSingleRdmValue" />
+              Gunakan 1 Nilai RDM yang sama untuk Nilai Harian &amp; ASAS
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="setKatrolMin">Batas Bawah Katrol (Min)</label>
+            <input type="number" id="setKatrolMin" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label for="setKatrolMax">Batas Atas Katrol (Max)</label>
+            <input type="number" id="setKatrolMax" min="0" max="100" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Tambah Kelas -->
+  <div class="modal-backdrop" id="modalAddClass">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0; color:var(--emerald-900);">Tambah Kelas / Rombel Baru</h3>
+        <button class="btn btn-outline btn-sm" data-close-modal="modalAddClass">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="newClassTingkat">Tingkat MTs</label>
+          <select id="newClassTingkat">
+            <option value="7">Kelas 7 (VII)</option>
+            <option value="8">Kelas 8 (VIII)</option>
+            <option value="9">Kelas 9 (IX)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="newClassName">Nama Kelas (misal: 7A, 8B, 9C)</label>
+          <input type="text" id="newClassName" placeholder="8B" />
+        </div>
+        <div class="form-group">
+          <label for="newClassRdmLabel">Label di RDM (misal: VIII.B)</label>
+          <input type="text" id="newClassRdmLabel" placeholder="VIII.B" />
+        </div>
+        <div class="form-group">
+          <label for="newClassWali">Nama Wali Kelas</label>
+          <input type="text" id="newClassWali" placeholder="Dra. ..." />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="newClassStudentsPaste">Daftar Nama Siswa (Opsional, 1 baris = 1 nama, atau tempel dari Excel)</label>
+        <textarea id="newClassStudentsPaste" rows="6" placeholder="Contoh:&#10;Ahmad Fauzan&#10;Siti Aisyah"></textarea>
+      </div>
+      <div class="btn-row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="btn btn-outline" data-close-modal="modalAddClass">Batal</button>
+        <button class="btn btn-primary" id="btnSaveNewClass">Simpan Kelas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Import CSV / Excel / Template RDM -->
+  <div class="modal-backdrop" id="modalImportCsv">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="margin:0; color:var(--emerald-900);">Import Otomatis Nama Siswa &amp; Nilai (.xlsx / .csv / Paste)</h3>
+        <button class="btn btn-outline btn-sm" data-close-modal="modalImportCsv">✕</button>
+      </div>
+      <div class="alert alert-info">
+        Mendukung 4 format otomatis:<br/>
+        (1) <strong>Excel / CSV Daftar Nama Siswa Multi-Kelas</strong> (Kelas 7A–7K atau Kelas 8/9 dengan <code>NO, NIS, NISN, NAMA, JK, ASAL, BARU</code> — otomatis membuat &amp; memperbarui seluruh rombel sekaligus!),<br/>
+        (2) <strong>Template <code>DAFTAR NILAI</code> (.xlsx / .csv)</strong>,<br/>
+        (3) <strong>Template Nilai Sumatif RDM (.csv)</strong>,<br/>
+        (4) <strong>Tempel daftar nama dari Excel</strong> untuk kelas aktif.
+      </div>
+      <div class="form-group">
+        <label for="importCsvFile">Pilih File Excel (.xlsx) atau CSV (.csv / .txt)</label>
+        <input type="file" id="importCsvFile" accept=".xlsx,.csv,.txt" />
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:500;">
+          <input type="checkbox" id="importKeepScores" checked />
+          Pertahankan nilai yang sudah ada jika nama siswa cocok
+        </label>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label for="importCsvText">Atau Tempel Teks CSV / Data Multi-Kelas dari Excel</label>
+        <textarea id="importCsvText" rows="7" placeholder="Tempel isi CSV RDM, blok DAFTAR NAMA SISWA KELAS 7A..9K, atau daftar nama di sini..."></textarea>
+      </div>
+      <div class="btn-row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="btn btn-outline" data-close-modal="modalImportCsv">Batal</button>
+        <button class="btn btn-primary" id="btnProcessImportCsv">Proses Import</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="restoreJsonInput" accept=".json" style="display:none;" />
+  <div class="toast" id="toastBox"></div>
+
+  <script src="data.js"></script>
+  <script src="xlsx_export.js"></script>
+  <script src="xlsx_import.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
